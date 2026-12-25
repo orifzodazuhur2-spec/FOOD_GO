@@ -1,0 +1,33 @@
+```html
+{% extends 'base.html' %}
+
+{% block title %}Сабти ном - FoodGo{% endblock %}
+
+{% block content %}
+    <h1>Эҷоди ҳисоб</h1>
+
+    {% if error %}
+        <p>{{ error }}</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Номи корбар</label>
+        <input type="text" name="username" required>
+
+        <label>Почтаи электронӣ</label>
+        <input type="email" name="email" required>
+
+        <label>Парол</label>
+        <input type="password" name="password" required>
+
+        <label>Такрори парол</label>
+        <input type="password" name="password2" required>
+
+        <button type="submit">Сабти ном</button>
+    </form>
+
+    <p>Аллакай ҳисоб доред? <a href="">Ворид шудан</a></p>
+{% endblock %}
+```
