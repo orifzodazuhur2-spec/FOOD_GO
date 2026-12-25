@@ -93,3 +93,19 @@ def user_logout(request):
     if request.method == 'POST':
         auth_logout(request)
         return redirect('home')
+
+
+def password_reset(request):
+    error = None
+    if request.method == 'POST':
+        email = request.POST.get('email')
+
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+
+        if user:
+            send_code(user)
+            return redirect('password_reset_confirm', pk=user.pk)
+        else:
+            error = 'Бо ин почтаи электронӣ аккаунти фаъол ёфт нашуд.'
+
+    return render(request, 'accounts/password_reset.html', {'error': error})
