@@ -1,6 +1,6 @@
 from django.shortcuts import render
-from django.db.models import Avg, Sum
-from .models import Restaurant, Dish
+from django.db.models import Avg, Sum, Count
+from .models import Restaurant, Dish, CUISINE_CHOICES, CITY_CHOICES
 
 def home(request):
     new_restaurants = Restaurant.objects.filter(is_open=True).order_by('-created_at')[:6]
@@ -14,4 +14,61 @@ def home(request):
         'best_restaurants': best_restaurants,
         'popular_dishes': popular_dishes,
     })
+
+def restaurant_list(request):
+    restaurants = Restaurant.objects.select_related('owner').annotate(
+        avg_rating=Avg('reviews__rating')
+    )
+
+    q = request.GET.get('q', '')
+    dish = request.GET.get('dish', '')
+    cuisine = request.GET.get('cuisine', '')
+    city = request.GET.get('city', '')
+
+    if q:
+        restaurants = restaurants.filter(name__icontains=q)
+
+    if dish:
+        restaurants = restaurants.filter(
+            dishes__name__icontains=dish
+        ).distinct()
+
+    if cuisine:
+        restaurants = restaurants.filter(cuisine=cuisine)
+
+    if city:
+        restaurants = restaurants.filter(city=city)
+
+    if request.GET.get('free_delivery'):
+        restaurants = restaurants.filter(delivery_price=0)
+
+    if request.GET.get('open_now'):
+        restaurants = restaurants.filter(is_open=True)
+
+    sort = request.GET.get('sort', 'newest')
+
+    if sort == 'rating':
+        restaurants = restaurants.order_by('-avg_rating')
+    elif sort == 'cheapest':
+        restaurants = restaurants.order_by('delivery_price')
+    elif sort == 'views':
+        restaurants = restaurants.order_by('-views')
+    else:
+        restaurants = restaurants.order_by('-created_at')
+
+    found_count = restaurants.count()
+
+    stats = restaurants.aggregate(
+        avg_delivery=Avg('delivery_price'),
+        avg_min_order=Avg('min_order'),
+    )
+
+    return render(request, 'restaurants/restaurant_list.html', {'restaurants': restaurants,
+        'found_count': found_count,
+        'stats': stats,'q': q,'dish': dish,'cuisine': cuisine,'city': city,'sort': sort,
+        'free_delivery': request.GET.get('free_delivery', ''),
+        'open_now': request.GET.get('open_now', ''),
+        'cuisine_choices': CUISINE_CHOICES,
+        'city_choices': CITY_CHOICES,})
+
 

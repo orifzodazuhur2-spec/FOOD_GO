@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Ҳамаи тарабхонаҳо{% endblock %}
+
+{% block content %}
+
+<h1>Ҳамаи тарабхонаҳо</h1>
+
+<div>
+    <h3>Натиҷаҳои ҷустуҷӯ</h3>
+
+    <p>Шумораи тарабхонаҳо: {{ found_count }}</p>
+
+    <p>
+        Нархи миёнаи расонидан:
+        {{ stats.avg_delivery|default:0|floatformat:1 }} сомонӣ
+    </p>
+
+    <p>
+        Ҳадди ақали фармоиши миёна:
+        {{ stats.avg_min_order|default:0|floatformat:1 }} сомонӣ
+    </p>
+</div>
+
+{% for restaurant in restaurants %}
+<form method="get">
+
+    <input
+        type="text"
+        name="q"
+        placeholder="Номи тарабхона"
+        value="{{ q }}"
+    >
+
+    <input
+        type="text"
+        name="dish"
+        placeholder="Номи таом"
+        value="{{ dish }}"
+    >
+
+    <select name="cuisine">
+        <option value="">Ҳамаи намудҳои таом</option>
+        {% for value, label in cuisine_choices %}
+            <option value="{{ value }}"
+                {% if cuisine == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="city">
+        <option value="">Ҳамаи шаҳрҳо</option>
+        {% for value, label in city_choices %}
+            <option value="{{ value }}"
+                {% if city == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <label>
+        <input type="checkbox" name="free_delivery" value="1"
+            {% if free_delivery %}checked{% endif %}>
+        Расонидани ройгон
+    </label>
+
+    <label>
+        <input type="checkbox" name="open_now" value="1"
+            {% if open_now %}checked{% endif %}>
+        Танҳо тарабхонаҳои кушода
+    </label>
+
+    <select name="sort">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Навтарин</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Рейтинги беҳтарин</option>
+        <option value="cheapest" {% if sort == 'cheapest' %}selected{% endif %}>Расонидани арзон</option>
+        <option value="views" {% if sort == 'views' %}selected{% endif %}>Аз рӯйи тамошо</option>
+    </select>
+
+    <button type="submit">Филтр кардан</button>
+
+</form>
+
+    <div>
+        {% if restaurant.photo %}
+            <img src="{{ restaurant.photo.url }}" width="200">
+        {% endif %}
+
+        <h2>{{ restaurant.name }}</h2>
+
+        <p>Навъи таом: {{ restaurant.get_cuisine_display }}</p>
+
+        <p>Шаҳр: {{ restaurant.get_city_display }}</p>
+
+        {% if restaurant.delivery_price == 0 %}
+            <p>Расонидан: Ройгон</p>
+        {% else %}
+            <p>Расонидан: {{ restaurant.delivery_price }} сомонӣ</p>
+        {% endif %}
+
+        {% if restaurant.avg_rating %}
+            <p>Рейтинг: {{ restaurant.avg_rating|floatformat:1 }}</p>
+        {% else %}
+            <p>Рейтинг: Ҳоло нест</p>
+        {% endif %}
+
+        {% if not restaurant.is_open %}
+            <p>CLOSED — Тарабхона баста аст</p>
+        {% endif %}
+    </div>
+
+    <hr>
+
+{% empty %}
+
+    <p>Тарабхона ёфт нашуд.</p>
+
+{% endfor %}
+
+{% endblock %}
