@@ -6,6 +6,18 @@ from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.contrib.auth import login
 
+
+def send_code(user):
+    code = str(secrets.randbelow(900000)+100000)
+    EmailCode.objects.create(user=user, code=code)
+
+    send_mail(
+        'Тасдиқи почтаи электронӣ',
+        f'Рамзи тасдиқи шумо: {code}',
+        None,
+        [user.email],
+    )
+
 def register(request):
     error = None
     if request.method == 'POST':
@@ -33,17 +45,7 @@ def register(request):
             user = User(username=username, email=email, is_active=False)
             user.set_password(password)
             user.save()
-
-            code = str(secrets.randbelow(900000) + 100000)
-            EmailCode.objects.create(user=user, code=code)
-
-        send_mail(
-            subject='Тасдиқи почтаи электронӣ',
-            message=f'Рамзи тасдиқи шумо: {code}',
-            from_email=None,
-            recipient_list=[email],
-        )
-
+            send_code(user)
         return redirect('verify_code', User.pk)
     
     return render(request, 'accounts/register.html', {'error': error})
@@ -64,3 +66,4 @@ def verify_code(request,pk):
             error = 'Рамзи воридшуда нодуруст аст.'
 
     return render(request, 'accounts/verify_code.html', {'error': error})
+
