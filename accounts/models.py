@@ -25,11 +25,8 @@ class User(AbstractUser):
 
     def new_orders_count(self):
         from orders.models import Order
-
-        return Order.objects.filter(
-            restaurant__owner = self,
-            status = 'new'
-        ).count()
+        
+        return Order.objects.filter(restaurants__owner=self, status='new').count()
 
 class EmailCode(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='codes')
