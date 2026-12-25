@@ -4,9 +4,8 @@ from .models import User, EmailCode
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
-from django.contrib.auth import login
+from django.contrib.auth import login, logout as auth_logout
 from django.contrib.auth import authenticate
-
 
 def send_code(user):
     code = str(secrets.randbelow(900000)+100000)
@@ -73,3 +72,24 @@ def resend_code(request, pk):
     send_code(user)
 
     return redirect('verify_code', pk=user.pk)
+
+def user_login(request):
+    error = None
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user = authenticate(request, username=username, password=password)
+
+        if user:
+            login(request, user)
+            return redirect('home')
+        else:
+            error = 'Номи корбар ё парол нодуруст аст.'
+
+    return render(request, 'accounts/login.html', {'error': error})
+
+def user_logout(request):
+    if request.method == 'POST':
+        auth_logout(request)
+        return redirect('home')

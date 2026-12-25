@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Воридшавӣ - FoodGo{% endblock %}
+
+{% block content %}
+    <h1>Воридшавӣ</h1>
+
+    {% if error %}
+        <p>{{ error }}</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Почтаи электронӣ ё номи корбар</label>
+        <input type="text" name="username" required>
+
+        <label>Парол</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Ворид шудан</button>
+    </form>
+
+    <a href="{% url 'password_reset' %}">Паролро фаромӯш кардед?</a>
+{% endblock %}
