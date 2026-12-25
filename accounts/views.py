@@ -1,9 +1,10 @@
 import secrets
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect,get_object_or_404
 from .models import User, EmailCode
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+from django.contrib.auth import login
 
 def register(request):
     error = None
@@ -43,6 +44,23 @@ def register(request):
             recipient_list=[email],
         )
 
-        return redirect('verify_code', user.pk)
+        return redirect('verify_code', User.pk)
     
     return render(request, 'accounts/register.html', {'error': error})
+
+
+def verify_code(request,pk):
+    error = None
+    user = get_object_or_404(User , pk=pk)
+    if request.method == 'POST':
+        code = request.POST.get('code')
+        email_code = EmailCode.objects.filter(user=user, code=code).last()
+        if email_code:
+            user.is_active=True
+            user.save()
+            login(request, user)
+            return redirect('home')
+        else:
+            error = 'Рамзи воридшуда нодуруст аст.'
+
+    return render(request, 'accounts/verify_code.html', {'error': error})
