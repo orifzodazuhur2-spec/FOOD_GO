@@ -4,8 +4,10 @@ from .models import User, EmailCode
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
-from django.contrib.auth import login, logout as auth_logout
-from django.contrib.auth import authenticate
+from django.contrib.auth import login, logout as auth_logout, authenticate
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from .forms import ProfileForm
 
 def send_code(user):
     code = str(secrets.randbelow(900000)+100000)
@@ -46,7 +48,7 @@ def register(request):
             user.set_password(password)
             user.save()
             send_code(user)
-            return redirect('verify_code', user.pk)
+            return redirect('verify-code', user.pk)
     
     return render(request, 'accounts/register.html', {'error': error})
 
@@ -71,7 +73,7 @@ def resend_code(request, pk):
     user = get_object_or_404(User, pk=pk)
     send_code(user)
 
-    return redirect('verify_code', pk=user.pk)
+    return redirect('verify-code', pk=user.pk)
 
 def user_login(request):
     error = None
@@ -83,7 +85,7 @@ def user_login(request):
 
         if user:
             login(request, user)
-            return redirect('home')
+            return redirect('profile')
         else:
             error = 'Номи корбар ё парол нодуруст аст.'
 
@@ -136,3 +138,31 @@ def password_reset_confirm(request, pk):
                 error = e.messages
 
     return render(request, 'accounts/password_reset_confirm.html', {'error': error})
+
+
+@login_required
+def profile(request):
+    from orders.models import Order
+    user = request.user
+    orders_count = user.orders.count()
+    spent = user.orders.filter(status='delivered').aggregate(total=Sum('total'))['total'] or 0
+
+    restaurants_count = user.restaurants.count()
+    earned = Order.objects.filter(restaurants__owner=user,status='delivered').aggregate(total=Sum('total'))['total'] or 0
+
+    return render(request, 'accounts/profile.html', 
+        {'orders_count': orders_count,'spent': spent,
+         'restaurants_count': restaurants_count,
+        'earned': earned,
+    })
+
+
+@login_required
+def profile_edit(request):
+    form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
+
+    if form.is_valid():
+        form.save()
+        return redirect('profile')
+
+    return render(request, 'accounts/profile_edit.html', {'form': form})

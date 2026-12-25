@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Профили ман{% endblock %}
+{% block content %}
+<h1>Профили ман</h1>
+
+{% if user.avatar %}
+    <img src="{{ user.avatar.url }}" width="120">
+{% endif %}
+
+<p>Номи корбар: {{ user.username }}</p>
+<p>Почтаи электронӣ: {{ user.email }}</p>
+<p>Ном: {{ user.first_name }}</p>
+<p>Насаб: {{ user.last_name }}</p>
+<p>Телефон: {{ user.phone }}</p>
+<p>Шаҳр: {{ user.get_city_display }}</p>
+<p>Дар бораи ман: {{ user.bio }}</p>
+<hr>
+<h2>Омори ман</h2>
+<p>Ҳамаи фармоишҳо: {{ orders_count }}</p>
+<p>Маблағи харҷшуда: {{ spent }} сомонӣ</p>
+<p>Тарабхонаҳои ман: {{ restaurants_count }}</p>
+<p>Даромади тарабхонаҳо: {{ earned }} сомонӣ</p>
+
+<a href="{% url 'profile-edit' %}">Таҳрири профил</a>
+
+{% endblock %}
