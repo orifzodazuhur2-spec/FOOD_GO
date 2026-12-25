@@ -41,7 +41,7 @@ class Order(models.Model):
         return f'Order #{self.id} - {self.customer.username}'
 
 class OrderItem(models.Model):
-    order = models.ForeignKey(Order, on_delete = models.CASCADE, related_name = 'order_items')
+    dish = models.ForeignKey(Dish,on_delete=models.SET_NULL,null=True,related_name='order_items')
     name = models.CharField(max_length=255)
     price = models.PositiveIntegerField()
     quantity = models.PositiveIntegerField()

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Саҳифаи асосӣ{% endblock %}
+
+{% block content %}
+
+<h1>Хуш омадед ба FoodGo!</h1>
+
+<form method="get" action="/restaurants/">
+    <input
+        type="text"
+        name="q"
+        placeholder="Номи тарабхонаро нависед...">
+    <button type="submit">Ҷустуҷӯ</button>
+</form>
+
+<h2>Тарабхонаҳои навтарин</h2>
+
+{% for restaurant in new_restaurants %}
+    <h3>{{ restaurant.name }}</h3>
+{% empty %}
+    <p>Ҳоло тарабхона нест.</p>
+{% endfor %}
+
+<hr>
+
+<h2>Тарабхонаҳои беҳтарин</h2>
+
+{% for restaurant in best_restaurants %}
+    <h3>{{ restaurant.name }}</h3>
+    <p>Рейтинг: {{ restaurant.avg_rating|floatformat:1 }}</p>
+{% empty %}
+    <p>Ҳоло рейтинг нест.</p>
+{% endfor %}
+
+<hr>
+
+<h2>Таомҳои серхаридор</h2>
+
+{% for dish in popular_dishes %}
+    <h3>{{ dish.name }}</h3>
+    <p>Нарх: {{ dish.price }} сомонӣ</p>
+    <p>Фурӯхта шуд: {{ dish.sold }}</p>
+{% empty %}
+    <p>Ҳоло таом нест.</p>
+{% endfor %}
+
+{% endblock %}
