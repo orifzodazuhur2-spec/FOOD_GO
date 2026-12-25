@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.contrib.auth import login
+from django.contrib.auth import authenticate
 
 
 def send_code(user):
@@ -67,3 +68,8 @@ def verify_code(request,pk):
 
     return render(request, 'accounts/verify_code.html', {'error': error})
 
+def resend_code(request, pk):
+    user = get_object_or_404(User, pk=pk)
+    send_code(user)
+
+    return redirect('verify_code', pk=user.pk)
