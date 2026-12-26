@@ -42,6 +42,7 @@ class Restaurant(models.Model):
 class Dish(models.Model):
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name='dishes')
     name = models.CharField(max_length=255)
+    photo = models.ImageField(upload_to='dishes/', blank=True)
     description = models.TextField()
     price = models.PositiveIntegerField()
     is_available = models.BooleanField(default=True)

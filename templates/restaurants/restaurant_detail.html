@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{{ restaurant.name }}</h1>
+
+{% if restaurant.photo %}
+    <img src="{{ restaurant.photo.url }}" alt="{{ restaurant.name }}" width="400">
+{% endif %}
+
+<p>{{ restaurant.description }}</p>
+
+<p>Ошхона: {{ restaurant.get_cuisine_display }}</p>
+<p>Шаҳр: {{ restaurant.get_city_display }}</p>
+<p>Суроға: {{ restaurant.addres }}</p>
+<p>Телефон: {{ restaurant.phone }}</p>
+<p>Нархи расонидан: {{ restaurant.delivery_price }}</p>
+<p>Ҳадди ақали фармоиш: {{ restaurant.min_order }}</p>
+<p>Шумораи тамошоҳо: {{ restaurant.views }}</p>
+
+<hr>
+
+<h2>Баҳо ва фикрҳо</h2>
+
+<p>Баҳои миёна: {{ rating.avg_rating|default:"Ҳоло баҳо нест" }}</p>
+<p>Шумораи фикрҳо: {{ rating.reviews_count }}</p>
+
+<hr>
+
+<h2>Менюи тарабхона</h2>
+
+{% for dish in dishes %}
+        {% if user.is_authenticated and user != restaurant.owner and restaurant.is_open and dish.is_available %}
+           <form method="post" action="{% url 'cart-add' dish.pk %}">
+                {% csrf_token %}
+
+            <label>Миқдор:</label>
+            <input type="number" name="quantity" value="1" min="1" max="20">
+
+            <button type="submit">Ба сабад илова кардан</button>
+        </form>
+        {% endif %}
+    <div>
+        {% if dish.photo %}
+            <img src="{{ dish.photo.url }}" alt="{{ dish.name }}" width="200">
+        {% endif %}
+
+        <h3>{{ dish.name }}</h3>
+        <p>{{ dish.description }}</p>
+        <p>Нарх: {{ dish.price }}</p>
+
+        {% if dish.is_available %}
+            <p>Дастрас аст</p>
+        {% else %}
+            <p>Имрӯз дастрас нест</p>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>Дар ин тарабхона ҳоло хӯрок нест.</p>
+{% endfor %}
+
+<hr>
+
+<h2>Фикрҳои муштариён</h2>
+
+{% for review in reviews %}
+    <div>
+        <p>Муаллиф: {{ review.author.username }}</p>
+        <p>Баҳо: {{ review.rating }} аз 5</p>
+        <p>{{ review.text }}</p>
+        <p>{{ review.created_at }}</p>
+    </div>
+{% empty %}
+    <p>Ҳоло фикре нест.</p>
+{% endfor %}
+
+{% endblock %}

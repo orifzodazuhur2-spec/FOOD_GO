@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render,redirect,get_object_or_404
 from django.db.models import Avg, Sum, Count
 from .models import Restaurant, Dish, CUISINE_CHOICES, CITY_CHOICES
 
@@ -28,7 +28,7 @@ def restaurant_list(request):
     if q:
         restaurants = restaurants.filter(name__icontains=q)
 
-    if dish:
+    if dish: 
         restaurants = restaurants.filter(
             dishes__name__icontains=dish
         ).distinct()
@@ -71,4 +71,26 @@ def restaurant_list(request):
         'cuisine_choices': CUISINE_CHOICES,
         'city_choices': CITY_CHOICES,})
 
+def restaurant_detail(request, pk):
+    restaurant = get_object_or_404(Restaurant, pk=pk)
 
+    restaurant.views += 1
+    restaurant.save(update_fields=['views'])
+
+    dishes = restaurant.dishes.all()
+
+    reviews = restaurant.reviews.select_related(
+        'author'
+    ).order_by('-created_at')
+
+    rating = restaurant.reviews.aggregate(
+        avg_rating=Avg('rating'),
+        reviews_count=Count('id'),
+    )
+
+    return render(request, 'restaurants/restaurant_detail.html', {
+        'restaurant': restaurant,
+        'dishes': dishes,
+        'reviews': reviews,
+        'rating': rating,
+    })
