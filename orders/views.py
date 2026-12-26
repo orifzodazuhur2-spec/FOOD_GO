@@ -6,6 +6,7 @@ from restaurants.models import Dish
 from .models import CartItem, Order, OrderItem
 from .forms import OrderForm
 from django.db import transaction
+from django.http import Http404
 
 
 @login_required
@@ -182,10 +183,10 @@ def checkout(request):
 @login_required
 def order_detail(request, pk):
     order = get_object_or_404(
-        Order.objects.select_related('restaurants'),
-        pk=pk,
-        customer=request.user
-    )
+        Order.objects.select_related('restaurants', 'customer'),pk=pk)
+
+    if request.user != order.customer and request.user != order.restaurants.owner:
+        raise Http404
 
     items = order.items.all()
 
@@ -193,3 +194,72 @@ def order_detail(request, pk):
         'order': order,
         'items': items,
     })
+
+@login_required
+def my_orders(request):
+    orders = Order.objects.filter(
+        customer=request.user
+    ).select_related('restaurants')
+
+    status = request.GET.get('status')
+
+    if status in ['new', 'cooking', 'on_the_way', 'delivered', 'cancelled']:
+        orders = orders.filter(status=status)
+
+    return render(request, 'orders/my_orders.html', {
+        'orders': orders,
+        'status': status,
+    })
+
+
+@login_required
+def restaurant_orders(request):
+    orders = Order.objects.filter(
+        restaurants__owner=request.user
+    ).select_related('restaurants', 'customer')
+
+    status = request.GET.get('status')
+
+    if status in ['new', 'cooking', 'on_the_way', 'delivered', 'cancelled']:
+        orders = orders.filter(status=status)
+
+    return render(request, 'orders/restaurant_orders.html', {
+        'orders': orders,
+        'status': status,
+    })
+
+@login_required
+@require_POST
+def order_status(request, pk):
+    order = get_object_or_404(
+        Order.objects.select_related('restaurants', 'customer'),
+        pk=pk
+    )
+
+    new_status = request.POST.get('status')
+
+    if request.user == order.restaurants.owner:
+        allowed = {
+            'new': ['cooking', 'cancelled'],
+            'cooking': ['on_the_way'],
+            'on_the_way': ['delivered'],
+        }
+
+    elif request.user == order.customer:
+        allowed = {
+            'new': ['cancelled'],
+        }
+
+    else:
+        raise Http404
+
+    if new_status not in allowed.get(order.status, []):
+        messages.error(request, 'Ин тағйир додани вазъият иҷозат нест.')
+        return redirect('order-detail', pk=order.pk)
+
+    order.status = new_status
+    order.save()
+
+    messages.success(request, 'Вазъияти фармоиш тағйир ёфт.')
+
+    return redirect('order-detail', pk=order.pk)

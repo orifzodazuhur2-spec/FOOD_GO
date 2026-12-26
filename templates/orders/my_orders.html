@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Фармоишҳои ман</h1>
+<div>
+    <a href="{% url 'my-orders' %}">Ҳама</a>
+
+    <a href="{% url 'my-orders' %}?status=new">Нав</a>
+
+    <a href="{% url 'my-orders' %}?status=cooking">Дар ҳоли пухтан</a>
+
+    <a href="{% url 'my-orders' %}?status=on_the_way">Дар роҳ</a>
+
+    <a href="{% url 'my-orders' %}?status=delivered">Расонида шуд</a>
+
+    <a href="{% url 'my-orders' %}?status=cancelled">Бекоршуда</a>
+</div>
+
+<hr>
+
+{% for order in orders %}
+    <div>
+        <h3>Фармоиши №{{ order.id }}</h3>
+
+        <p>Тарабхона: {{ order.restaurants.name }}</p>
+        <p>Сана: {{ order.created_at }}</p>
+        <p>Ҳамагӣ: {{ order.total }} сомонӣ</p>
+        <p>Вазъият: {{ order.get_status_display }}</p>
+
+        <a href="{% url 'order-detail' order.pk %}">
+            Дидани фармоиш
+        </a>
+    </div>
+    <hr>
+{% empty %}
+    <p>Шумо ҳоло фармоише надоред.</p>
+{% endfor %}
+
+{% endblock %}

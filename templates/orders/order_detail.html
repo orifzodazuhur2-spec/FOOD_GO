@@ -13,6 +13,42 @@
 <p>Сана: {{ order.created_at }}</p>
 
 <hr>
+{% if request.user == order.restaurants.owner %}
+    {% if order.status == 'new' %}
+        <form method="post" action="{% url 'order-status' order.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="cooking">
+            <button type="submit">Қабул кардани фармоиш</button>
+        </form>
+
+        <form method="post" action="{% url 'order-status' order.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="cancelled">
+            <button type="submit">Рад кардани фармоиш</button>
+        </form>
+
+    {% elif order.status == 'cooking' %}
+        <form method="post" action="{% url 'order-status' order.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="on_the_way">
+            <button type="submit">Ба роҳ фиристодан</button>
+        </form>
+
+    {% elif order.status == 'on_the_way' %}
+        <form method="post" action="{% url 'order-status' order.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="delivered">
+            <button type="submit">Расонида шуд</button>
+        </form>
+    {% endif %}
+
+{% elif request.user == order.customer and order.status == 'new' %}
+    <form method="post" action="{% url 'order-status' order.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="cancelled">
+        <button type="submit">Бекор кардани фармоиш</button>
+    </form>
+{% endif %}
 
 <h2>Таомҳои фармоишшуда</h2>
 
@@ -21,7 +57,7 @@
         <p>Ном: {{ item.name }}</p>
         <p>Нарх: {{ item.price }} сомонӣ</p>
         <p>Миқдор: {{ item.quantity }}</p>
-        <p>Ҳамагӣ: {{ item.price|add:0|floatformat:0 }} × {{ item.quantity }} = {{ item.price|f]loatformat:0 }}</p>    
+        <p>Ҳамагӣ: {{ item.total }} сомонӣ</p>    
     </div>
     <hr>
 {% endfor %}
