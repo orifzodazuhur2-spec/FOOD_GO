@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Расмӣ кардани фармоиш</h1>
+
+<h2>{{ restaurant.name }}</h2>
+
+<h3>Таомҳои интихобшуда:</h3>
+
+{% for item in items %}
+    <div>
+        <p>{{ item.dish.name }}</p>
+        <p>Нарх: {{ item.dish.price }} сомонӣ</p>
+        <p>Миқдор: {{ item.quantity }}</p>
+        <p>Ҳамагӣ: {{ item.total }} сомонӣ</p>
+    </div>
+    <hr>
+{% endfor %}
+
+<p>Маблағи таомҳо: {{ subtotal }} сомонӣ</p>
+<p>Нархи расонидан: {{ delivery_price }} сомонӣ</p>
+<h3>Ҳамагӣ: {{ total }} сомонӣ</h3>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Тасдиқи фармоиш</button>
+</form>
+
+{% endblock %}

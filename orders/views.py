@@ -2,9 +2,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.http import require_POST
-
 from restaurants.models import Dish
-from .models import CartItem
+from .models import CartItem, Order, OrderItem
+from .forms import OrderForm
+from django.db import transaction
 
 
 @login_required
@@ -71,14 +72,17 @@ def cart(request):
     restaurant = None
     delivery_price = 0
     total = subtotal
+    min_order = 0
 
     if items.exists():
         restaurant = items.first().dish.restaurant
         delivery_price = restaurant.delivery_price
+        min_order = restaurant.min_order
         total = subtotal + delivery_price
-        min_order = restaurant.min_order if restaurant else 0
-        remaining = max(min_order - subtotal, 0)
-        can_checkout = bool(items.exists()) and remaining == 0
+
+    remaining = max(min_order - subtotal, 0)
+    can_checkout = items.exists() and remaining == 0
+
     return render(request, 'orders/cart.html', {
         'items': items,
         'restaurant': restaurant,
@@ -89,7 +93,6 @@ def cart(request):
         'remaining': remaining,
         'can_checkout': can_checkout,
     })
-
 
 @login_required
 @require_POST
@@ -118,3 +121,75 @@ def cart_update(request, pk):
 
     return redirect('cart')
 
+@login_required
+def checkout(request):
+    items = CartItem.objects.filter(
+        user=request.user
+    ).select_related('dish', 'dish__restaurant')
+
+    if not items.exists():
+        messages.error(request, 'Сабади шумо холӣ аст.')
+        return redirect('cart')
+
+    restaurant = items.first().dish.restaurant
+    subtotal = sum(item.total() for item in items)
+
+    if not restaurant.is_open:
+        messages.error(request, 'Тарабхона ҳоло баста аст.')
+        return redirect('cart')
+
+    if subtotal < restaurant.min_order:
+        messages.error(request, 'Маблағи фармоиш ба ҳадди ақал нарасидааст.')
+        return redirect('cart')
+
+    form = OrderForm(
+        request.POST or None,
+        initial={'phone': request.user.phone}
+    )
+
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            order = form.save(commit=False)
+            order.customer = request.user
+            order.restaurants = restaurant
+            order.delivery_price = restaurant.delivery_price
+            order.total = subtotal + restaurant.delivery_price
+            order.save()
+
+            for item in items:
+                OrderItem.objects.create(
+                    order=order,
+                    dish=item.dish,
+                    name=item.dish.name,
+                    price=item.dish.price,
+                    quantity=item.quantity,
+                )
+
+            items.delete()
+
+        return redirect('order-detail', pk=order.pk)
+
+    return render(request, 'orders/checkout.html', {
+        'form': form,
+        'items': items,
+        'restaurant': restaurant,
+        'subtotal': subtotal,
+        'delivery_price': restaurant.delivery_price,
+        'total': subtotal + restaurant.delivery_price,
+    })
+
+
+@login_required
+def order_detail(request, pk):
+    order = get_object_or_404(
+        Order.objects.select_related('restaurants'),
+        pk=pk,
+        customer=request.user
+    )
+
+    items = order.items.all()
+
+    return render(request, 'orders/order_detail.html', {
+        'order': order,
+        'items': items,
+    })

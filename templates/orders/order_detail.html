@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Фармоиши №{{ order.pk }}</h1>
+
+<h2>Маълумоти фармоиш</h2>
+
+<p>Тарабхона: {{ order.restaurants.name }}</p>
+<p>Суроға: {{ order.address }}</p>
+<p>Телефон: {{ order.phone }}</p>
+<p>Шарҳ: {{ order.comment }}</p>
+<p>Вазъият: {{ order.get_status_display }}</p>
+<p>Сана: {{ order.created_at }}</p>
+
+<hr>
+
+<h2>Таомҳои фармоишшуда</h2>
+
+{% for item in items %}
+    <div>
+        <p>Ном: {{ item.name }}</p>
+        <p>Нарх: {{ item.price }} сомонӣ</p>
+        <p>Миқдор: {{ item.quantity }}</p>
+        <p>Ҳамагӣ: {{ item.price|add:0|floatformat:0 }} × {{ item.quantity }} = {{ item.price|f]loatformat:0 }}</p>    
+    </div>
+    <hr>
+{% endfor %}
+
+<p>Нархи расонидан: {{ order.delivery_price }} сомонӣ</p>
+<h3>Маблағи умумӣ: {{ order.total }} сомонӣ</h3>
+
+<a href="{% url 'home' %}">Ба саҳифаи асосӣ</a>
+
+{% endblock %}

@@ -42,9 +42,13 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     dish = models.ForeignKey(Dish,on_delete=models.SET_NULL,null=True,related_name='order_items')
+    order = models.ForeignKey(Order,on_delete=models.CASCADE,related_name='items',null=True,blank=True)
     name = models.CharField(max_length=255)
     price = models.PositiveIntegerField()
     quantity = models.PositiveIntegerField()
+
+    def total(self):
+        return self.price * self.quantity
 
 
     def __str__(self):
