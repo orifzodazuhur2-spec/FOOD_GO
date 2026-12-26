@@ -76,11 +76,45 @@ def cart(request):
         restaurant = items.first().dish.restaurant
         delivery_price = restaurant.delivery_price
         total = subtotal + delivery_price
-
+        min_order = restaurant.min_order if restaurant else 0
+        remaining = max(min_order - subtotal, 0)
+        can_checkout = bool(items.exists()) and remaining == 0
     return render(request, 'orders/cart.html', {
         'items': items,
         'restaurant': restaurant,
         'subtotal': subtotal,
         'delivery_price': delivery_price,
         'total': total,
+        'min_order': min_order,
+        'remaining': remaining,
+        'can_checkout': can_checkout,
     })
+
+
+@login_required
+@require_POST
+def cart_update(request, pk):
+    item = get_object_or_404(
+        CartItem,
+        pk=pk,
+        user=request.user
+    )
+
+    action = request.POST.get('action')
+
+    if action == 'plus':
+        item.quantity += 1
+        item.save()
+
+    elif action == 'minus':
+        if item.quantity == 1:
+            item.delete()
+        else:
+            item.quantity -= 1
+            item.save()
+
+    elif action == 'remove':
+        item.delete()
+
+    return redirect('cart')
+
