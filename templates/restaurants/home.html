@@ -4,45 +4,156 @@
 
 {% block content %}
 
-<h1>Хуш омадед ба FoodGo!</h1>
+<section class="home-hero">
+    <div class="home-hero__copy">
+        <p class="eyebrow">FOODGO · ХӮРОКИ ДИЛХОҲАТОН</p>
+        <h1>Таоми дӯстдоштаатон, бе интизорӣ.</h1>
+        <p class="home-hero__description">
+            Тарабхонаи писандидаатонро ёбед ва аз хона фармоиш диҳед.
+        </p>
 
-<form method="get" action="/restaurants/">
-    <input
-        type="text"
-        name="q"
-        placeholder="Номи тарабхонаро нависед...">
-    <button type="submit">Ҷустуҷӯ</button>
-</form>
+        <form class="home-search" method="get" action="{% url 'restaurant-list' %}">
+            <label class="visually-hidden" for="restaurant-search">
+                Ҷустуҷӯи тарабхона
+            </label>
+            <input
+                id="restaurant-search"
+                type="search"
+                name="q"
+                placeholder="Номи тарабхонаро нависед..."
+            >
+            <button type="submit">Ҷустуҷӯ</button>
+        </form>
 
-<h2>Тарабхонаҳои навтарин</h2>
+        <a class="home-hero__link" href="{% url 'restaurant-list' %}">
+            Ҳамаи тарабхонаҳоро бинед <span aria-hidden="true">→</span>
+        </a>
+    </div>
 
-{% for restaurant in new_restaurants %}
-    <h3>{{ restaurant.name }}</h3>
-{% empty %}
-    <p>Ҳоло тарабхона нест.</p>
-{% endfor %}
+    <div class="home-hero__visual" aria-hidden="true">
+        <div class="home-hero__plate">
+            <span class="home-hero__food home-hero__food--one"></span>
+            <span class="home-hero__food home-hero__food--two"></span>
+            <span class="home-hero__food home-hero__food--three"></span>
+            <span class="home-hero__food home-hero__food--four"></span>
+            <span class="home-hero__food home-hero__food--leaf"></span>
+        </div>
+        <div class="home-hero__badge">
+            <span class="home-hero__badge-dot"></span>
+            Фармоиш осон, таом болаззат
+        </div>
+    </div>
+</section>
 
-<hr>
+<section class="home-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">ҶОЙҲОИ НАВ</p>
+            <h2>Тарабхонаҳои навтарин</h2>
+        </div>
+        <a href="{% url 'restaurant-list' %}">Ҳамаашон <span aria-hidden="true">→</span></a>
+    </div>
 
-<h2>Тарабхонаҳои беҳтарин</h2>
+    <div class="home-card-grid">
+        {% for restaurant in new_restaurants %}
+            <a class="food-card" href="{% url 'restaurant-detail' restaurant.pk %}">
+                <div class="food-card__image">
+                    {% if restaurant.photo %}
+                        <img src="{{ restaurant.photo.url }}" alt="{{ restaurant.name }}">
+                    {% else %}
+                        <div class="food-card__placeholder" aria-hidden="true"></div>
+                    {% endif %}
+                </div>
+                <div class="food-card__body">
+                    <p class="food-card__eyebrow">{{ restaurant.get_cuisine_display }}</p>
+                    <h3>{{ restaurant.name }}</h3>
+                    <p class="food-card__meta">
+                        {{ restaurant.get_city_display }}
+                        <span aria-hidden="true">·</span>
+                        {% if restaurant.delivery_price == 0 %}
+                            Расонидан ройгон
+                        {% else %}
+                            Расонидан {{ restaurant.delivery_price }} сомонӣ
+                        {% endif %}
+                    </p>
+                </div>
+            </a>
+        {% empty %}
+            <p class="empty-state">Ҳоло тарабхонаи нав нест.</p>
+        {% endfor %}
+    </div>
+</section>
 
-{% for restaurant in best_restaurants %}
-    <h3>{{ restaurant.name }}</h3>
-    <p>Рейтинг: {{ restaurant.avg_rating|floatformat:1 }}</p>
-{% empty %}
-    <p>Ҳоло рейтинг нест.</p>
-{% endfor %}
+<section class="home-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">МУНТАХАБИ МУШТАРИЁН</p>
+            <h2>Тарабхонаҳои беҳтарин</h2>
+        </div>
+        <a href="{% url 'restaurant-list' %}?sort=rating">
+            Рейтингҳои баланд <span aria-hidden="true">→</span>
+        </a>
+    </div>
 
-<hr>
+    <div class="home-card-grid">
+        {% for restaurant in best_restaurants %}
+            <a class="food-card" href="{% url 'restaurant-detail' restaurant.pk %}">
+                <div class="food-card__image">
+                    {% if restaurant.photo %}
+                        <img src="{{ restaurant.photo.url }}" alt="{{ restaurant.name }}">
+                    {% else %}
+                        <div class="food-card__placeholder" aria-hidden="true"></div>
+                    {% endif %}
+                </div>
+                <div class="food-card__body">
+                    <p class="food-card__eyebrow">{{ restaurant.get_cuisine_display }}</p>
+                    <h3>{{ restaurant.name }}</h3>
+                    <p class="food-card__meta">
+                        <span class="rating-badge">
+                            <span aria-hidden="true">★</span>
+                            {{ restaurant.avg_rating|floatformat:1 }}
+                        </span>
+                        {{ restaurant.get_city_display }}
+                    </p>
+                </div>
+            </a>
+        {% empty %}
+            <p class="empty-state">Ҳоло рейтинг дастрас нест.</p>
+        {% endfor %}
+    </div>
+</section>
 
-<h2>Таомҳои серхаридор</h2>
+<section class="home-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">МУҲБУБИ ҲАМА</p>
+            <h2>Таомҳои серхаридор</h2>
+        </div>
+    </div>
 
-{% for dish in popular_dishes %}
-    <h3>{{ dish.name }}</h3>
-    <p>Нарх: {{ dish.price }} сомонӣ</p>
-    <p>Фурӯхта шуд: {{ dish.sold }}</p>
-{% empty %}
-    <p>Ҳоло таом нест.</p>
-{% endfor %}
+    <div class="home-card-grid home-card-grid--dishes">
+        {% for dish in popular_dishes %}
+            <article class="food-card food-card--dish">
+                <div class="food-card__image">
+                    {% if dish.photo %}
+                        <img src="{{ dish.photo.url }}" alt="{{ dish.name }}">
+                    {% else %}
+                        <div class="food-card__placeholder" aria-hidden="true"></div>
+                    {% endif %}
+                </div>
+                <div class="food-card__body">
+                    <p class="food-card__eyebrow">{{ dish.restaurant.name }}</p>
+                    <h3>{{ dish.name }}</h3>
+                    <p class="food-card__meta">
+                        <strong>{{ dish.price }} сомонӣ</strong>
+                        <span>Фурӯш: {{ dish.sold|default:0 }}</span>
+                    </p>
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty-state">Ҳоло таомҳои серхаридор нестанд.</p>
+        {% endfor %}
+    </div>
+</section>
 
 {% endblock %}
