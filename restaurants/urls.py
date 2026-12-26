@@ -5,4 +5,6 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('restaurants/', views.restaurant_list, name='restaurant-list'),
     path('restaurant/<int:pk>/', views.restaurant_detail, name='restaurant-detail'),
+    path('review-create/<int:pk>/', views.review_create, name='review-create'),
+    path('review-delete/<int:pk>/', views.review_delete, name='review-delete'),
 ]

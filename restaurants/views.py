@@ -1,6 +1,13 @@
 from django.shortcuts import render,redirect,get_object_or_404
 from django.db.models import Avg, Sum, Count
 from .models import Restaurant, Dish, CUISINE_CHOICES, CITY_CHOICES
+from .models import Review
+from .forms import ReviewForm
+from orders.models import Order
+from django.views.decorators.http import require_POST
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+
 
 def home(request):
     new_restaurants = Restaurant.objects.filter(is_open=True).order_by('-created_at')[:6]
@@ -88,9 +95,93 @@ def restaurant_detail(request, pk):
         reviews_count=Count('id'),
     )
 
+    review_form = None
+    can_review = False
+
+    if request.user.is_authenticated:
+        delivered_order = Order.objects.filter(
+            customer=request.user,
+            restaurants=restaurant,
+            status='delivered'
+        ).exists()
+
+        already_reviewed = Review.objects.filter(
+            restaurant=restaurant,
+            author=request.user
+        ).exists()
+
+        if (
+            request.user != restaurant.owner
+            and delivered_order
+            and not already_reviewed
+        ):
+            can_review = True
+            review_form = ReviewForm()
+
     return render(request, 'restaurants/restaurant_detail.html', {
         'restaurant': restaurant,
         'dishes': dishes,
         'reviews': reviews,
         'rating': rating,
+        'review_form': review_form,
+        'can_review': can_review,
     })
+
+@login_required
+@require_POST
+def review_create(request, pk):
+    restaurant = get_object_or_404(Restaurant, pk=pk)
+
+    if restaurant.owner == request.user:
+        messages.error(request, 'Шумо ба тарабхонаи худ баҳо дода наметавонед.')
+        return redirect('restaurant-detail', pk=pk)
+
+    if Review.objects.filter(
+        restaurant=restaurant,
+        author=request.user
+    ).exists():
+        messages.error(request, 'Шумо аллакай ба ин тарабхона баҳо додаед.')
+        return redirect('restaurant-detail', pk=pk)
+
+    delivered_order = Order.objects.filter(
+        customer=request.user,
+        restaurants=restaurant,
+        status='delivered'
+    ).exists()
+
+    if not delivered_order:
+        messages.error(request, 'Барои баҳо додан аввал бояд фармоиш расонида шуда бошад.')
+        return redirect('restaurant-detail', pk=pk)
+
+    form = ReviewForm(request.POST)
+
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.author = request.user
+        review.restaurant = restaurant
+        review.save()
+
+        messages.success(request, 'Шарҳи шумо илова шуд.')
+    else:
+        for error in form.errors.values():
+            for message in error:
+                messages.error(request, message)
+
+    return redirect('restaurant-detail', pk=pk)
+
+
+@login_required
+@require_POST
+def review_delete(request, pk):
+    review = get_object_or_404(
+        Review,
+        pk=pk,
+        author=request.user
+    )
+
+    restaurant_id = review.restaurant.pk
+    review.delete()
+
+    messages.success(request, 'Шарҳ нест карда шуд.')
+
+    return redirect('restaurant-detail', pk=restaurant_id)

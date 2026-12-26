@@ -74,4 +74,39 @@
     <p>Ҳоло фикре нест.</p>
 {% endfor %}
 
+<h3>Шарҳҳои муштариён</h3>
+
+{% for review in reviews %}
+    <div class="review">
+        <p><strong>{{ review.author.username }}</strong></p>
+
+        <p>Баҳо: {{ review.rating }} / 5</p>
+
+        <p>{{ review.text }}</p>
+
+        <small>{{ review.created_at|date:"d.m.Y H:i" }}</small>
+
+        {% if request.user == review.author %}
+            <form method="POST" action="{% url 'review-delete' review.pk %}">
+                {% csrf_token %}
+                <button type="submit">Нест кардан</button>
+            </form>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>Ҳоло ягон шарҳ нест.</p>
+{% endfor %}
+
+{% if can_review %}
+    <h3>Назари худро нависед</h3>
+
+    <form method="POST" action="{% url 'review-create' restaurant.pk %}">
+        {% csrf_token %}
+
+        {{ review_form.as_p }}
+
+        <button type="submit">Фиристодани шарҳ</button>
+    </form>
+{% endif %}
+
 {% endblock %}
