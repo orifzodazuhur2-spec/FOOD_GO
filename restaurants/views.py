@@ -1,5 +1,5 @@
 from django.shortcuts import render,redirect,get_object_or_404
-from django.db.models import Avg, Sum, Count
+from django.db.models import Avg, Sum, Count, Q
 from .models import Restaurant, Dish, CUISINE_CHOICES, CITY_CHOICES
 from .models import Review
 from .forms import ReviewForm
@@ -185,3 +185,75 @@ def review_delete(request, pk):
     messages.success(request, 'Шарҳ нест карда шуд.')
 
     return redirect('restaurant-detail', pk=restaurant_id)
+
+
+@login_required
+def statistics(request):
+    from orders.models import Order, OrderItem
+
+    restaurants_count = Restaurant.objects.count()
+
+    dishes_count = Dish.objects.count()
+
+    delivered_orders = Order.objects.filter(status='delivered')
+
+    delivered_count = delivered_orders.count()
+
+    delivered_money = delivered_orders.aggregate(
+        total=Sum('total')
+    )['total'] or 0
+
+    average_order = delivered_orders.aggregate(
+        avg=Avg('total')
+    )['avg'] or 0
+
+    restaurants_by_cuisine = Restaurant.objects.values(
+        'cuisine'
+    ).annotate(
+        total=Count('id')
+    ).order_by('-total')
+
+    restaurants_by_city = Restaurant.objects.values(
+        'city'
+    ).annotate(
+        total=Count('id')
+    ).order_by('-total')
+
+    orders_by_status = Order.objects.values(
+        'status'
+    ).annotate(
+        total=Count('id')
+    ).order_by('-total')
+
+    top_restaurants = Restaurant.objects.annotate(
+        delivered_orders=Count(
+            'orders',
+            filter=Q(orders__status='delivered')
+        )
+    ).order_by('-delivered_orders')[:5]
+
+    top_rated_restaurants = Restaurant.objects.annotate(
+        average_rating=Avg('reviews__rating'),
+        reviews_count=Count('reviews')
+    ).filter(
+        reviews_count__gt=0
+    ).order_by('-average_rating')[:5]
+
+    top_dishes = OrderItem.objects.values(
+        'name'
+    ).annotate(
+        total=Sum('quantity')
+    ).order_by('-total')[:5]
+    return render(request, 'restaurants/statistics.html', {
+        'restaurants_count': restaurants_count,
+        'dishes_count': dishes_count,
+        'delivered_count': delivered_count,
+        'delivered_money': delivered_money,
+        'average_order': average_order,
+        'restaurants_by_cuisine': restaurants_by_cuisine,
+        'restaurants_by_city': restaurants_by_city,
+        'orders_by_status': orders_by_status,
+        'top_restaurants': top_restaurants, 
+        'top_rated_restaurants': top_rated_restaurants,
+        'top_dishes': top_dishes,
+    })

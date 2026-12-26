@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Омори FoodGo</h1>
+
+<div class="statistics">
+
+    <div>
+        <h3>Шумораи тарабхонаҳо</h3>
+        <p>{{ restaurants_count }}</p>
+    </div>
+
+    <div>
+        <h3>Шумораи таомҳо</h3>
+        <p>{{ dishes_count }}</p>
+    </div>
+
+    <div>
+        <h3>Фармоишҳои расонидашуда</h3>
+        <p>{{ delivered_count }}</p>
+    </div>
+
+    <div>
+        <h3>Маблағи умумии расонидашуда</h3>
+        <p>{{ delivered_money }} сомонӣ</p>
+    </div>
+
+    <div>
+        <h3>Миёнаи маблағи фармоиш</h3>
+        <p>{{ average_order|floatformat:2 }} сомонӣ</p>
+    </div>
+
+
+    <div>
+        <h3>Тарабхонаҳо аз рӯйи навъи таом</h3>
+
+        {% for item in restaurants_by_cuisine %}
+            <p>
+                {{ item.cuisine }} — {{ item.total }}
+            </p>
+        {% empty %}
+            <p>Маълумот нест.</p>
+        {% endfor %}
+    </div>
+    <div>
+        <h3>Тарабхонаҳо аз рӯйи шаҳр</h3>
+
+        {% for item in restaurants_by_city %}
+            <p>
+                {{ item.city }} — {{ item.total }}
+            </p>
+        {% empty %}
+            <p>Маълумот нест.</p>
+        {% endfor %}
+    </div>
+</div>
+<div>
+    <h3>Фармоишҳо аз рӯйи вазъият</h3>
+
+    {% for item in orders_by_status %}
+        <p>
+            {{ item.status }} — {{ item.total }}
+        </p>
+    {% empty %}
+        <p>Ҳоло фармоиш нест.</p>
+    {% endfor %}
+</div>
+
+<div>
+    <h3>5 тарабхонаи серфармоиш</h3>
+
+    {% for restaurant in top_restaurants %}
+        <p>
+            {{ forloop.counter }}.
+            {{ restaurant.name }} —
+            {{ restaurant.delivered_orders }} фармоиш
+        </p>
+    {% empty %}
+        <p>Маълумот нест.</p>
+    {% endfor %}
+</div>
+
+
+<div>
+    <h3>5 тарабхонаи беҳтарин аз рӯйи баҳо</h3>
+
+    {% for restaurant in top_rated_restaurants %}
+        <p>
+            {{ forloop.counter }}.
+            {{ restaurant.name }} —
+            {{ restaurant.average_rating|floatformat:1 }} / 5
+            ({{ restaurant.reviews_count }} шарҳ)
+        </p>
+    {% empty %}
+        <p>Ҳоло тарабхонаи баҳододашуда нест.</p>
+    {% endfor %}
+</div>
+
+<div>
+    <h3>5 таоми серхаридор</h3>
+
+    {% for dish in top_dishes %}
+        <p>
+            {{ forloop.counter }}.
+            {{ dish.name }} —
+            {{ dish.total }} дона
+        </p>
+    {% empty %}
+        <p>Ҳоло маълумоти фурӯш нест.</p>
+    {% endfor %}
+</div>
+{% endblock %}
