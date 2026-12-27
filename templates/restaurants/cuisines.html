@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Навъҳои таом{% endblock %}
+
+{% block content %}
+
+<h1>Навъҳои таом</h1>
+
+<div class="cuisine-list">
+    {% for cuisine in cuisines %}
+        <div class="card">
+            <h2>
+                <a href="{% url 'restaurant-list' %}?cuisine={{ cuisine.value }}">
+                    {{ cuisine.label }}
+                </a>
+            </h2>
+
+            <p>Шумораи тарабхонаҳо: {{ cuisine.total }}</p>
+        </div>
+    {% empty %}
+        <p>Навъи таом ёфт нашуд.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

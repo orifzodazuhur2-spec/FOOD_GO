@@ -22,6 +22,32 @@ def home(request):
         'popular_dishes': popular_dishes,
     })
 
+def cuisine_list(request):
+    cuisine_counts = Restaurant.objects.values(
+        'cuisine'
+    ).annotate(
+        total=Count('id')
+    )
+
+    counts = {
+        item['cuisine']: item['total']
+        for item in cuisine_counts
+    }
+
+    cuisines = []
+
+    for value, label in CUISINE_CHOICES:
+        cuisines.append({
+            'value': value,
+            'label': label,
+            'total': counts.get(value, 0),
+        })
+
+    return render(request, 'restaurants/cuisines.html', {
+        'cuisines': cuisines,
+    })
+
+
 def restaurant_list(request):
     restaurants = Restaurant.objects.select_related('owner').annotate(
         avg_rating=Avg('reviews__rating')
