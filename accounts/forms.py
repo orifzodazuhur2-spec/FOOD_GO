@@ -12,6 +12,6 @@ class ProfileForm(forms.ModelForm):
         phone = self.cleaned_data['phone']
 
         if phone and (not phone.startswith('+998') or len(phone) != 13):
-            raise forms.ValidationError('Рақам бояд бо +998 оғоз шавад ва 13 аломат дошта бошад.')
+            raise forms.ValidationError('Рақам бояд бо +992 оғоз шавад ва 13 аломат дошта бошад.')
 
         return phone

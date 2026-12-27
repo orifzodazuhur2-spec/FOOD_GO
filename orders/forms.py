@@ -18,7 +18,7 @@ class OrderForm(forms.ModelForm):
                 'placeholder': 'Суроғаи худро нависед'
             }),
             'phone': forms.TextInput(attrs={
-                'placeholder': '+998XXXXXXXXX'
+                'placeholder': '+992XXXXXXXXX'
             }),
             'comment': forms.Textarea(attrs={
                 'rows': 3,
@@ -31,7 +31,7 @@ class OrderForm(forms.ModelForm):
 
         if not phone.startswith('+998') or len(phone) != 13:
             raise forms.ValidationError(
-                'Рақами телефон бояд бо +998 оғоз шуда, 13 аломат дошта бошад.'
+                'Рақами телефон бояд бо +992 оғоз шуда, 13 аломат дошта бошад.'
             )
 
         return phone

@@ -25,7 +25,6 @@ class User(AbstractUser):
 
     def new_orders_count(self):
         from orders.models import Order
-        
         return Order.objects.filter(restaurants__owner=self, status='new').count()
 
 class EmailCode(models.Model):

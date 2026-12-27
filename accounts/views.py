@@ -63,7 +63,7 @@ def verify_code(request,pk):
             user.is_active=True
             user.save()
             login(request, user)
-            return redirect('login')
+            return redirect('home')
         else:
             error = 'Рамзи воридшуда нодуруст аст.'
 
